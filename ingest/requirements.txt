@@ -1,0 +1,4 @@
+google-cloud-storage==3.17.2
+google-cloud-pubsub==2.44.0
+requests==2.34.2
+yt-dlp==2026.11.23

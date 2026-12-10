@@ -1,0 +1,446 @@
+# Cloud Workflows: tvums-daily-pipeline
+# Padanan DAG Airflow tvums_public_sentiment_batch (8 task berurutan).
+# Dipicu Cloud Scheduler setiap hari 08.00 WIB (cron 0 8 * * * Asia/Jakarta).
+# Tiap task: retry 1x dengan jeda 5 menit, lalu run dinyatakan gagal.
+# Input opsional: {"run_id": "20261125T010000"} untuk menjalankan ulang satu batch.
+
+main:
+  params: [input]
+  steps:
+    - normalize_input:
+        assign:
+          - opts: {}
+    - copy_input:
+        switch:
+          - condition: ${input != null}
+            steps:
+              - use_input:
+                  assign:
+                    - opts: ${input}
+    - init:
+        assign:
+          - project: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - region: ${sys.get_env("GOOGLE_CLOUD_LOCATION")}
+          - bucket: ${sys.get_env("LAKE_BUCKET")}
+          - bq_location: ${sys.get_env("BQ_LOCATION")}
+          # Opsional: kosong bila dashboard dibuat di Looker Studio (tanpa Cloud Run).
+          - dashboard_url: ${sys.get_env("DASHBOARD_URL", "")}
+          - now: ${time.format(sys.now())}
+          - run_id: ${text.replace_all_regex(text.substring(now, 0, 19), "[-:]", "")}
+          - status: "RUNNING"
+          - n: 0
+    - override_run_id:
+        switch:
+          - condition: ${"run_id" in opts}
+            steps:
+              - use_arg:
+                  assign:
+                    - run_id: ${opts.run_id}
+    - log_start:
+        call: sys.log
+        args:
+          text: ${"tvums run_id=" + run_id}
+
+    # 1 ── check_services ────────────────────────────────────────────────
+    - t1_check_services:
+        try:
+          call: task_check_services
+          args: {project: "${project}", region: "${region}", bucket: "${bucket}", bq_location: "${bq_location}"}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+
+    # 2 ── ingest_public_comments (Cloud Run Job, mode ingest) ───────────
+    - t2_ingest_public_comments:
+        try:
+          call: run_job
+          args: {project: "${project}", region: "${region}", mode: "ingest", run_id: "${run_id}"}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+    - read_summary:
+        call: googleapis.storage.v1.objects.get
+        args:
+          bucket: ${bucket}
+          object: ${text.url_encode("bronze/summary/" + run_id + "/source-summary.json")}
+          alt: media
+        result: summary
+    - set_n:
+        assign:
+          - n: ${int(summary.comments)}
+
+    # 3 ── ensure_cleaning (padanan ensure_flink_cleaning) ───────────────
+    - t3_ensure_cleaning:
+        try:
+          call: task_ensure_cleaning
+          args: {project: "${project}", region: "${region}"}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+
+    # 4 ── publish_raw (Cloud Run Job, mode publish -> Pub/Sub raw) ──────
+    - t4_publish_raw:
+        try:
+          call: run_job
+          args: {project: "${project}", region: "${region}", mode: "publish", run_id: "${run_id}"}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+
+    # 5 ── collect_cleaned_batch: tunggu N event selesai dibersihkan ─────
+    - t5_collect_cleaned_batch:
+        try:
+          call: task_collect_cleaned
+          args: {project: "${project}", bq_location: "${bq_location}", run_id: "${run_id}", n: "${n}"}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+
+    # 6 ── silver + gold di BigQuery (padanan spark_yarn_and_hdfs) ───────
+    - t6_bigquery_silver_gold:
+        try:
+          call: task_silver_gold
+          args: {project: "${project}", bq_location: "${bq_location}", run_id: "${run_id}", n: "${n}"}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+
+    # 7 ── load_serving (padanan load_postgresql, satu transaksi) ────────
+    - t7_load_serving:
+        try:
+          call: bq_run
+          args:
+            project: ${project}
+            location: ${bq_location}
+            sql: "CALL tvums_lake.sp_publish_serving(@run_id)"
+            run_id: ${run_id}
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+
+    # 8 ── verify_dashboard_data ─────────────────────────────────────────
+    - t8_verify_dashboard_data:
+        try:
+          call: task_verify
+          args:
+            project: ${project}
+            bq_location: ${bq_location}
+            bucket: ${bucket}
+            run_id: ${run_id}
+            dashboard_url: ${dashboard_url}
+          result: verify
+        retry:
+          predicate: ${retry_always}
+          max_retries: 1
+          backoff: {initial_delay: 300, max_delay: 300, multiplier: 1}
+    - done:
+        return: ${verify}
+
+# ─────────────────────────────────────────────────────────────── subworkflows
+retry_always:
+  params: [e]
+  steps:
+    - log:
+        call: sys.log
+        args:
+          severity: WARNING
+          text: '${"Task gagal, dicoba ulang 1x dalam 5 menit: " + json.encode_to_string(e)}'
+    - ret:
+        return: true
+
+task_check_services:
+  params: [project, region, bucket, bq_location]
+  steps:
+    - bucket:
+        call: googleapis.storage.v1.buckets.get
+        args: {bucket: "${bucket}"}
+    - topic_raw:
+        call: googleapis.pubsub.v1.projects.topics.get
+        args: {topic: "${\"projects/\" + project + \"/topics/tvums-comments-raw\"}"}
+    - topic_cleaned:
+        call: googleapis.pubsub.v1.projects.topics.get
+        args: {topic: "${\"projects/\" + project + \"/topics/tvums-comments-cleaned\"}"}
+    - bigquery:
+        call: bq_scalar
+        args: {project: "${project}", location: "${bq_location}", sql: "SELECT COUNT(*) FROM tvums_lake.lexicon WHERE @run_id = @run_id", run_id: "check"}
+        result: lexicon_rows
+    - lexicon_not_empty:
+        switch:
+          - condition: ${lexicon_rows == 0}
+            raise: "Kamus tvums_lake.lexicon kosong"
+    - job:
+        call: googleapis.run.v2.projects.locations.jobs.get
+        args: {name: "${\"projects/\" + sys.get_env(\"GOOGLE_CLOUD_PROJECT_NUMBER\") + \"/locations/\" + region + \"/jobs/tvums-ingest\"}"}
+
+task_ensure_cleaning:
+  params: [project, region]
+  steps:
+    - cleaner:
+        call: googleapis.run.v2.projects.locations.services.get
+        args: {name: "${\"projects/\" + sys.get_env(\"GOOGLE_CLOUD_PROJECT_NUMBER\") + \"/locations/\" + region + \"/services/tvums-cleaner\"}"}
+        result: svc
+    - cleaner_ready:
+        switch:
+          - condition: ${svc.terminalCondition.state != "CONDITION_SUCCEEDED"}
+            raise: '${"tvums-cleaner belum siap: " + svc.terminalCondition.state}'
+    - sub_push:
+        call: googleapis.pubsub.v1.projects.subscriptions.get
+        args: {subscription: "${\"projects/\" + project + \"/subscriptions/tvums-comments-raw-to-cleaner\"}"}
+        result: push
+    - sub_bq:
+        call: googleapis.pubsub.v1.projects.subscriptions.get
+        args: {subscription: "${\"projects/\" + project + \"/subscriptions/tvums-comments-cleaned-to-bq\"}"}
+        result: bqsub
+    - subs_active:
+        switch:
+          - condition: ${bqsub.state != "ACTIVE"}
+            raise: '${"BigQuery subscription tidak aktif: " + bqsub.state}'
+
+run_job:
+  params: [project, region, mode, run_id]
+  steps:
+    - run:
+        call: googleapis.run.v2.projects.locations.jobs.run
+        args:
+          name: ${"projects/" + sys.get_env("GOOGLE_CLOUD_PROJECT_NUMBER") + "/locations/" + region + "/jobs/tvums-ingest"}
+          body:
+            overrides:
+              containerOverrides:
+                - args: ["${mode}"]
+                  env:
+                    - name: RUN_ID
+                      value: ${run_id}
+          connector_params:
+            timeout: 3600
+        result: execution
+    - ret:
+        return: ${execution}
+
+task_collect_cleaned:
+  params: [project, bq_location, run_id, n]
+  steps:
+    - init:
+        assign:
+          - attempts: 0
+    - poll:
+        call: bq_scalar
+        args:
+          project: ${project}
+          location: ${bq_location}
+          run_id: ${run_id}
+          sql: >-
+            SELECT (SELECT COUNT(DISTINCT comment_id) FROM tvums_lake.comments_cleaned WHERE run_id = @run_id)
+                 + (SELECT COUNT(DISTINCT comment_id) FROM tvums_lake.comments_rejected WHERE run_id = @run_id)
+        result: seen
+    - check:
+        switch:
+          - condition: ${seen >= n}
+            next: build_silver
+          - condition: ${attempts >= 40}
+            raise: '${"Batch belum lengkap setelah 10 menit: " + string(seen) + "/" + string(n)}'
+    - wait:
+        call: sys.sleep
+        args: {seconds: 15}
+    - inc:
+        assign:
+          - attempts: ${attempts + 1}
+        next: poll
+    - build_silver:
+        call: bq_run
+        args: {project: "${project}", location: "${bq_location}", sql: "CALL tvums_lake.sp_build_silver(@run_id)", run_id: "${run_id}"}
+    - count_silver:
+        call: bq_scalar
+        args: {project: "${project}", location: "${bq_location}", run_id: "${run_id}",
+               sql: "SELECT COUNT(DISTINCT comment_id) FROM tvums_lake.comments_silver WHERE run_id = @run_id"}
+        result: cleaned
+    - assert_match:
+        switch:
+          - condition: ${cleaned != n}
+            raise: '${"Batch TIDAK cocok: " + string(cleaned) + "/" + string(n) + " komentar"}'
+    - log_ok:
+        call: sys.log
+        args:
+          text: '${"Batch cocok: " + string(cleaned) + "/" + string(n) + " komentar"}'
+    - ret:
+        return: ${cleaned}
+
+task_silver_gold:
+  params: [project, bq_location, run_id, n]
+  steps:
+    - gold:
+        call: bq_run
+        args: {project: "${project}", location: "${bq_location}", sql: "CALL tvums_lake.sp_build_gold(@run_id)", run_id: "${run_id}"}
+    - csv_total:
+        call: bq_scalar
+        args: {project: "${project}", location: "${bq_location}", run_id: "${run_id}",
+               sql: "SELECT COALESCE(SUM(count), 0) FROM tvums_lake.gold_csv WHERE run_id = @run_id"}
+        result: total
+    - assert_csv:
+        switch:
+          - condition: ${total != n}
+            raise: ${"SUM(count) CSV gold = " + string(total) + ", N = " + string(n)}
+    - ret:
+        return: ${total}
+
+task_verify:
+  params: [project, bq_location, bucket, run_id, dashboard_url]
+  steps:
+    - init:
+        assign:
+          - verify_error: null
+          - dashboard_status: "tidak diperiksa"
+    - verify:
+        try:
+          call: bq_run
+          args: {project: "${project}", location: "${bq_location}", sql: "CALL tvums_lake.sp_verify(@run_id)", run_id: "${run_id}"}
+        except:
+          as: e
+          steps:
+            - keep_error:
+                assign:
+                  - verify_error: ${e}
+    - audit:
+        call: bq_rows
+        args:
+          project: ${project}
+          location: ${bq_location}
+          run_id: ${run_id}
+          sql: >-
+            SELECT TO_JSON_STRING(t) FROM tvums_serving.tvums_run_audit t
+            WHERE run_id = @run_id ORDER BY verified_at DESC LIMIT 1
+        result: rows
+    - skip_health_bila_tanpa_url:
+        switch:
+          - condition: ${dashboard_url == ""}
+            steps:
+              - tanpa_dashboard_cloud_run:
+                  assign:
+                    - dashboard_status: "tidak diperiksa (dashboard di Looker Studio)"
+                  next: write_result
+    - health:
+        try:
+          call: http.get
+          args:
+            url: ${dashboard_url + "/health"}
+            auth: {type: OIDC}
+            timeout: 60
+          result: resp
+        except:
+          as: he
+          steps:
+            - health_fail:
+                assign:
+                  - dashboard_status: '${"gagal: " + json.encode_to_string(he)}'
+                next: write_result
+    - health_ok:
+        assign:
+          - dashboard_status: ${"HTTP " + string(resp.code)}
+    - write_result:
+        assign:
+          - audit_row: null
+    - decode_audit:
+        switch:
+          - condition: ${len(rows) > 0}
+            steps:
+              - decode:
+                  assign:
+                    - audit_row: ${json.decode(rows[0])}
+    - build_result:
+        assign:
+          - result:
+              run_id: ${run_id}
+              execution_id: ${sys.get_env("GOOGLE_CLOUD_WORKFLOW_EXECUTION_ID")}
+              audit: ${audit_row}
+              dashboard: ${dashboard_status}
+              verified: ${verify_error == null}
+    - upload:
+        call: googleapis.storage.v1.objects.insert
+        args:
+          bucket: ${bucket}
+          name: ${"runs/" + run_id + "/result.json"}
+          uploadType: media
+          body: ${result}
+    - fail_if_mismatch:
+        switch:
+          - condition: ${verify_error != null}
+            raise: ${verify_error}
+    - ret:
+        return: ${result}
+
+# ── BigQuery helpers ────────────────────────────────────────────────────
+bq_run:
+  params: [project, location, sql, run_id]
+  steps:
+    - insert:
+        call: googleapis.bigquery.v2.jobs.insert
+        args:
+          projectId: ${project}
+          body:
+            jobReference:
+              location: ${location}
+            configuration:
+              query:
+                query: ${sql}
+                useLegacySql: false
+                parameterMode: NAMED
+                queryParameters:
+                  - name: run_id
+                    parameterType: {type: STRING}
+                    parameterValue: {value: "${run_id}"}
+        result: job
+    - check:
+        switch:
+          - condition: ${"errorResult" in job.status}
+            raise: ${job.status.errorResult}
+    - ret:
+        return: ${job}
+
+bq_rows:
+  # Mengembalikan list nilai kolom pertama tiap baris (string).
+  params: [project, location, sql, run_id]
+  steps:
+    - run:
+        call: bq_run
+        args: {project: "${project}", location: "${location}", sql: "${sql}", run_id: "${run_id}"}
+        result: job
+    - results:
+        call: googleapis.bigquery.v2.jobs.getQueryResults
+        args:
+          projectId: ${project}
+          jobId: ${job.jobReference.jobId}
+          location: ${location}
+        result: res
+    - init:
+        assign:
+          - out: []
+    - empty:
+        switch:
+          - condition: ${not("rows" in res)}
+            return: ${out}
+    - collect:
+        for:
+          value: row
+          in: ${res.rows}
+          steps:
+            - add:
+                assign:
+                  - out: ${list.concat(out, row.f[0].v)}
+    - ret:
+        return: ${out}
+
+bq_scalar:
+  params: [project, location, sql, run_id]
+  steps:
+    - rows:
+        call: bq_rows
+        args: {project: "${project}", location: "${location}", sql: "${sql}", run_id: "${run_id}"}
+        result: rows
+    - ret:
+        return: ${int(rows[0])}

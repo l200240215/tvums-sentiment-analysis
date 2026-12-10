@@ -1,0 +1,516 @@
+{
+ "daily": [
+  {
+   "date": "2025-07-26",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-07-31",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-08-04",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-08-06",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-08-08",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-08-12",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-08-14",
+   "video_id": "vid-C003",
+   "video_title": "Liputan Riset Mahasiswa",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-08-22",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-01",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-04",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-05",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-12",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-13",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-21",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-09-29",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-10-05",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-10-15",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-10-28",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-10-31",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-11-02",
+   "video_id": "vid-C003",
+   "video_title": "Liputan Riset Mahasiswa",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-11-13",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-11-16",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-11-20",
+   "video_id": "vid-C003",
+   "video_title": "Liputan Riset Mahasiswa",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-11-28",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-12-03",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-12-04",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-12-10",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-12-17",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2025-12-28",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-01-19",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-01-25",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-02-05",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-02-09",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-03-12",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-03-13",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-04-02",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-04-16",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-04-18",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-04-18",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-04-23",
+   "video_id": "vid-C003",
+   "video_title": "Liputan Riset Mahasiswa",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-05-17",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-05-22",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-05-31",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-06-06",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-06-06",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-06-08",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-06-11",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-06-25",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-07-12",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-07-13",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-08-06",
+   "video_id": "vid-D004",
+   "video_title": "Talkshow Kesehatan",
+   "sentiment": "positif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-08-19",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-08-31",
+   "video_id": "vid-F006",
+   "video_title": "Festival Seni Kampus",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-09-27",
+   "video_id": "vid-C003",
+   "video_title": "Liputan Riset Mahasiswa",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-10-07",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-10-13",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-10-20",
+   "video_id": "vid-C003",
+   "video_title": "Liputan Riset Mahasiswa",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-10-22",
+   "video_id": "vid-E005",
+   "video_title": "Kuliah Umum Teknologi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-10-28",
+   "video_id": "vid-B002",
+   "video_title": "Profil Program Studi",
+   "sentiment": "negatif",
+   "count": 1,
+   "run_id": "synthetic-001"
+  },
+  {
+   "date": "2026-11-02",
+   "video_id": "vid-A001",
+   "video_title": "Wisuda Periode III",
+   "sentiment": "netral",
+   "count": 1,
+   "run_id": "synthetic-001"
+  }
+ ],
+ "batch": {
+  "run_id": "synthetic-001",
+  "fetched_at": "2026-11-24T01:00:00Z",
+  "source": "synthetic",
+  "channel": "@tvums",
+  "max_videos": 80,
+  "max_comments_per_video": 50,
+  "videos_seen": 8,
+  "videos_processed": 8,
+  "videos_with_comments": 6,
+  "comments": 60,
+  "earliest_comment_date": "2025-07-26",
+  "latest_comment_date": "2026-11-02",
+  "ingest_errors": 0,
+  "model": "kamus v1 (belum divalidasi manual)"
+ },
+ "audit": [
+  {
+   "run_id": "synthetic-001",
+   "source_n": 60,
+   "raw_lines": 60,
+   "raw_unique_ids": 60,
+   "cleaned_unique": 60,
+   "rejected": 0,
+   "csv_total": 60,
+   "serving_total": 60,
+   "snapshot_comments": 60,
+   "status": "OK",
+   "verified_at": "2026-11-24T01:07:30Z",
+   "message": "N=60 raw=60 cleaned=60 csv=60 serving=60"
+  }
+ ]
+}

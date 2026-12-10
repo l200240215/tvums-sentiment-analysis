@@ -1,0 +1,14 @@
+{
+  "run_id": "synthetic-001",
+  "source_n": 60,
+  "raw_lines": 60,
+  "raw_unique_ids": 60,
+  "cleaned_unique": 60,
+  "rejected": 0,
+  "csv_total": 60,
+  "serving_total": 60,
+  "snapshot_comments": 60,
+  "status": "OK",
+  "verified_at": "2026-11-24T01:07:30Z",
+  "message": "N=60 raw=60 cleaned=60 csv=60 serving=60"
+}

@@ -1,0 +1,1 @@
+@echo off\r\ncd /d "%~dp0"\r\nif not exist .venv py -m venv .venv\r\ncall .venv\\Scripts\\activate\r\npip install -r dashboard\\requirements-local.txt\r\nset DATA_BACKEND=sample\r\npython dashboard\\app.py\r\npause\r\n
